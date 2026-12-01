@@ -5,7 +5,25 @@ from app.core.factors import compute_momentum
 import numpy as np
 
 
-def run_backtest_core(db: Session) -> pd.Series:
+def calculate_annualized_return(monthly_returns: pd.Series) -> float:
+    n = len(monthly_returns)
+
+    if n == 0:
+        raise ValueError("No monthly returns available")
+
+    # Multiply all monthly growth factors to obtain the cumulative growth factor
+    # Example: (1 + 0.02) * (1 + 0.03) * (1 - 0.01)
+    cumulative_return = (1 + monthly_returns).prod()
+
+    # Annualize the cumulative return using the geometric CAGR formula
+    # 12 / n converts the total period into an annual growth rate
+    cagr = cumulative_return ** (12 / n) - 1
+
+    # Convert the result from decimal format to percentage
+    return cagr * 100
+
+
+def run_backtest_core(db: Session) -> dict:
     """
     Simulate the monthly long decile 10 / short decile 1 momentum strategy.
 
@@ -34,4 +52,11 @@ def run_backtest_core(db: Session) -> pd.Series:
     short_ret = future_returns.where(deciles == 1).mean(axis=1)
     strategy_ret = long_ret - short_ret
 
-    return strategy_ret.dropna()
+    strategy_ret = strategy_ret.dropna()
+
+    annualized_return = calculate_annualized_return(strategy_ret)
+
+    return {
+        "monthly_returns": strategy_ret,
+        "annualized_return": annualized_return
+    }

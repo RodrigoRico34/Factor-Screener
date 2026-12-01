@@ -5,6 +5,7 @@ from app.core.factors import compute_momentum
 import numpy as np
 
 
+# This function was partly written with the help of Claude
 def calculate_annualized_return(monthly_returns: pd.Series) -> float:
     n = len(monthly_returns)
 
@@ -21,6 +22,26 @@ def calculate_annualized_return(monthly_returns: pd.Series) -> float:
 
     # Convert the result from decimal format to percentage
     return cagr * 100
+
+
+def calculate_sharpe_ratio(monthly_returns: pd.Series) -> float:
+    if monthly_returns.empty:
+        raise ValueError("No monthly returns available")
+
+    # Calculate the average monthly return
+    mean_return = monthly_returns.mean()
+
+    # Calculate the standard deviation of monthly returns
+    std_return = monthly_returns.std()
+
+    if std_return == 0:
+        raise ValueError("Standard deviation cannot be zero")
+
+    # Calculate the annualized Sharpe ratio
+    sharpe_ratio = (mean_return / std_return) * np.sqrt(12)
+
+    # Round the result to 2 decimal places
+    return round(float(sharpe_ratio), 2)
 
 
 def run_backtest_core(db: Session) -> dict:

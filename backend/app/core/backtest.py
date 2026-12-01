@@ -24,6 +24,11 @@ def calculate_annualized_return(monthly_returns: pd.Series) -> float:
     return cagr * 100
 
 
+def calculate_max_drawdown():
+    # not implemented yet
+    return
+
+
 def calculate_sharpe_ratio(monthly_returns: pd.Series) -> float:
     if monthly_returns.empty:
         raise ValueError("No monthly returns available")

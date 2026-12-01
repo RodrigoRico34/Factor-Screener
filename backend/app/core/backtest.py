@@ -44,6 +44,24 @@ def calculate_sharpe_ratio(monthly_returns: pd.Series) -> float:
     return round(float(sharpe_ratio), 2)
 
 
+def calculate_monthly_statistics(monthly_returns: pd.Series) -> dict:
+    if monthly_returns.empty:
+        raise ValueError("No monthly returns available")
+
+    positive_months = (monthly_returns > 0).sum()
+
+    negative_months = (monthly_returns <= 0).sum()
+
+    # Calculate the percentage of positive months
+    positive_months_ratio = (positive_months / len(monthly_returns)) * 100
+
+    return {
+        "positive_months": int(positive_months),
+        "negative_months": int(negative_months),
+        "positive_months_ratio": round(float(positive_months_ratio), 2)
+    }
+
+
 def run_backtest_core(db: Session) -> dict:
     """
     Simulate the monthly long decile 10 / short decile 1 momentum strategy.

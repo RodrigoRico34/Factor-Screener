@@ -8,6 +8,7 @@ from app.data.models.price import Price
 logger = logging.getLogger(__name__)
 
 
+# This function was partly written with the help of Claude
 def import_prices_core(db: Session, client):
     stocks = read_all_stocks(db)
     tickers = [s.ticker for s in stocks]

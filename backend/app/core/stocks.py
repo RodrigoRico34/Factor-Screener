@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 import logging
 from app.data.models.stock import create_stock, get_stock_by_ticker, update_stock, read_all_stocks
-from app.data.models.factor import get_latest_factors_map
+from app.data.models.factor import get_latest_factors_map, get_latest_factor_for_stock
 
 logger = logging.getLogger(__name__)
 
@@ -73,3 +73,26 @@ def get_stocks_ranking(
         })
 
     return sort_stocks(rows, sort_by, order)
+
+def _score(value):
+    # None stays None (score not computed yet), otherwise round like the ranking
+    return round(float(value), 6) if value is not None else None
+
+
+def get_stock_detail(db: Session, ticker: str) -> dict | None:
+    # tickers are stored in uppercase so "aapl" and "AAPL" give same result
+    stock = get_stock_by_ticker(db, ticker.strip().upper())
+    if stock is None:
+        return None
+
+    factor = get_latest_factor_for_stock(db, stock.id)
+
+    return {
+        "ticker": stock.ticker,
+        "name": stock.name,
+        "sector": stock.sector,
+        "score_1m": _score(factor.momentum_1m) if factor else None,
+        "score_3m": _score(factor.momentum_3m) if factor else None,
+        "score_6m": _score(factor.momentum_6m) if factor else None,
+        "score_12m": _score(factor.momentum_12m) if factor else None,
+    }

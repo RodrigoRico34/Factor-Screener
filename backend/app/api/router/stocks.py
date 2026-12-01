@@ -2,10 +2,10 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app.core.stocks import import_stocks_core, get_stocks_ranking
+from app.core.stocks import import_stocks_core, get_stocks_ranking, get_stock_detail
 from app.data.database import get_db
 from app.data.tickers.sp500_github_client import SP500Github
-from app.schemas.stock import StockRanking
+from app.schemas.stock import StockRanking, StockDetail
 
 router = APIRouter()
 
@@ -35,3 +35,15 @@ def import_stocks(db: Session = Depends(get_db)):
     except SQLAlchemyError:
         db.rollback()
         raise HTTPException(status_code=503, detail="Database unavailable")
+
+
+@router.get("/stocks/{ticker}", response_model=StockDetail)
+def read_stock(ticker: str, db: Session = Depends(get_db)):
+    try:
+        stock = get_stock_detail(db, ticker)
+    except SQLAlchemyError:
+        raise HTTPException(status_code=503, detail="Database unavailable")
+
+    if stock is None:
+        raise HTTPException(status_code=404, detail=f"Ticker '{ticker.strip().upper()}' not found")
+    return stock

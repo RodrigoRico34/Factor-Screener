@@ -42,6 +42,15 @@ def update_factor_decile(existing: Factor, decile: int):
     existing.decile = decile
 
 
+def get_latest_factor_for_stock(db: Session, stocks_id: int) -> Factor | None:
+    return (
+        db.query(Factor)
+        .filter_by(stocks_id=stocks_id)
+        .order_by(Factor.date.desc())
+        .first()
+    )
+
+
 def read_factors_by_date(db: Session, date):
     return db.query(Factor).filter_by(date=date).all()
 

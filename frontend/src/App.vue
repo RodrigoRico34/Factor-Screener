@@ -1,11 +1,25 @@
 <script setup>
-import { computed } from 'vue'
+import { ref, watch } from 'vue'
 import { RouterView } from 'vue-router'
 import NavBar from '@/components/NavBar.vue'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import { pendingRequests } from '@/services/api'
 
-const isLoading = computed(() => pendingRequests.value > 0)
+const isLoading = ref(false)
+let hideTimer
+
+// The spinner is hidden a bit after the last answer, so it doesn't just flash when the backend answers very fast
+watch(pendingRequests, (count) => {
+  clearTimeout(hideTimer)
+
+  if (count > 0) {
+    isLoading.value = true
+  } else {
+    hideTimer = setTimeout(() => {
+      isLoading.value = false
+    }, 400)
+  }
+})
 </script>
 
 <template>

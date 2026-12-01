@@ -1,3 +1,12 @@
+<!--
+  Author:      Samuel Theytaz
+  Created:     17.11.2026
+  Modified:    01.12.2026
+  Description: Ranking page, with the search bar, the sector filter and the sortable table of the stocks
+               The stocks and the sectors are loaded from the backend when the page opens
+               If the loading fails, an error message with a retry button is shown
+-->
+
 <template>
   <h1>Ranking momentum</h1>
   <p class="subtitle">
@@ -25,8 +34,8 @@
     </div>
   </div>
 
-  <p v-if="loading" class="status">Chargement...</p>
-  <p v-else-if="error" class="status error">Erreur : {{ error }}</p>
+  <ErrorMessage v-if="error" :error="error" @retry="loadData" />
+  <p v-else-if="loading" class="status">Chargement...</p>
 
   <table v-else>
     <thead>
@@ -77,6 +86,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import { getStocks, getSectors } from '@/services/api'
+import ErrorMessage from '@/components/ErrorMessage.vue'
 
 const stocks = ref([])
 const sectors = ref([])
@@ -146,7 +156,10 @@ function formatScore(value) {
   return sign + value.toFixed(3)
 }
 
-onMounted(async () => {
+// Also called by the retry button, the error message stays on screen until the new try is done
+async function loadData() {
+  loading.value = true
+
   try {
     const [stocksData, sectorsData] = await Promise.all([
       getStocks(),
@@ -154,12 +167,15 @@ onMounted(async () => {
     ])
     stocks.value = stocksData
     sectors.value = sectorsData
+    error.value = null
   } catch (e) {
-    error.value = e.message
+    error.value = e
   } finally {
     loading.value = false
   }
-})
+}
+
+onMounted(loadData)
 </script>
 
 <!-- CSS Generate by Claude -->
@@ -241,10 +257,6 @@ onMounted(async () => {
 
 .status {
   color: var(--fs-texte-secondaire);
-}
-
-.status.error {
-  color: var(--fs-signal-negatif);
 }
 
 .col-right {

@@ -1,15 +1,16 @@
 <!--
   Author:      Samuel Theytaz
   Created:     17.11.2026
-  Modified:    01.12.2026 (Timmy Marendaz, US-210)
+  Modified:    01.12.2026 (Timmy Marendaz, US-210, US-212)
   Description: Stock detail page, shows the ticker, the sector and the name of a stock
                The ticker comes from the URL (/detail/MSFT) and the data from GET /stocks/{ticker}
                An unknown ticker shows a clear error message
+               A "Retour au ranking" button brings the user back to the ranking page
 -->
 
 <script setup>
 import { ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
 import { getStock } from '@/services/api'
 
 const route = useRoute()
@@ -58,6 +59,11 @@ watch(() => route.params.ticker, loadStock, { immediate: true })
 </script>
 
 <template>
+  <RouterLink to="/" class="back-button">
+    <span aria-hidden="true">←</span>
+    Retour au ranking
+  </RouterLink>
+
   <p v-if="!route.params.ticker" class="hint">
     Choisis une action dans le ranking pour voir son détail.
   </p>
@@ -77,6 +83,25 @@ watch(() => route.params.ticker, loadStock, { immediate: true })
 </template>
 
 <style scoped>
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 32px;
+  padding: 8px 16px;
+  border: 1px solid var(--fs-bordure-forte);
+  border-radius: 8px;
+  color: var(--fs-texte-secondaire);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.back-button:hover {
+  border-color: var(--fs-bleu-accent);
+  color: var(--fs-texte-principal);
+  text-decoration: none;
+}
+
 .badges {
   display: flex;
   gap: 12px;

@@ -1,17 +1,19 @@
 <!--
   Author:      Samuel Theytaz
   Created:     17.11.2026
-  Modified:    01.12.2026 (Timmy Marendaz, US-210, US-212)
+  Modified:    01.12.2026 (Timmy Marendaz, US-210, US-211, US-212)
   Description: Stock detail page, shows the ticker, the sector and the name of a stock
                The ticker comes from the URL (/detail/MSFT) and the data from GET /stocks/{ticker}
                An unknown ticker shows a clear error message
                A "Retour au ranking" button brings the user back to the ranking page
+               The 4 momentum scores are shown under the name (MomentumScores)
 -->
 
 <script setup>
 import { ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { getStock } from '@/services/api'
+import MomentumScores from '@/components/MomentumScores.vue'
 
 const route = useRoute()
 
@@ -79,6 +81,8 @@ watch(() => route.params.ticker, loadStock, { immediate: true })
       <span class="sector-badge">{{ stock.sector }}</span>
     </div>
     <h1>{{ stock.name }}</h1>
+
+    <MomentumScores :stock="stock" />
   </template>
 </template>
 

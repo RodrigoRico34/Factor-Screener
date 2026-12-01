@@ -25,17 +25,17 @@ def get_factor(db: Session, stocks_id: int, date) -> Factor | None:
     return db.query(Factor).filter_by(stocks_id=stocks_id, date=date).first()
 
 
-def create_factor(db: Session, stocks_id: int, date, momentum_12m: float):
+def create_factor(db: Session, stocks_id: int, date) -> Factor:
     new_factor = Factor(
         stocks_id=stocks_id,
         date=date,
-        momentum_12m=momentum_12m,
     )
     db.add(new_factor)
+    return new_factor
 
 
-def update_factor_momentum(existing: Factor, momentum_12m: float):
-    existing.momentum_12m = momentum_12m
+def update_factor_momentum(existing: Factor, months: int, value: float):
+    setattr(existing, f"momentum_{months}m", value)
 
 
 def update_factor_decile(existing: Factor, decile: int):

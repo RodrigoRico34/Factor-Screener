@@ -37,6 +37,6 @@ def import_prices_core(db: Session, client):
         db.execute(stmt)
         db.commit()
         count += len(batch)
-        print(f"      {count}/{len(rows)} prices inserted...")
+        print(f"{count}/{len(rows)} prices inserted...")
 
     return {"imported": len(rows), "skipped": 0}

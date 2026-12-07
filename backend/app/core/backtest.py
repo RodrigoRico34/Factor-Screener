@@ -67,7 +67,7 @@ def calculate_monthly_statistics(monthly_returns: pd.Series) -> dict:
     }
 
 
-def run_backtest_core(db: Session) -> dict:
+def run_backtest_core(db: Session) -> pd.Series:
     """
     Simulate the monthly long decile 10 / short decile 1 momentum strategy.
 
@@ -98,9 +98,4 @@ def run_backtest_core(db: Session) -> dict:
 
     strategy_ret = strategy_ret.dropna()
 
-    annualized_return = calculate_annualized_return(strategy_ret)
-
-    return {
-        "monthly_returns": strategy_ret,
-        "annualized_return": annualized_return
-    }
+    return strategy_ret

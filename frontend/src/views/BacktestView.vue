@@ -1,7 +1,7 @@
 <!--
-  Author:      Timmy Marendaz
+  Author:      Samuel Theytaz
   Created:     17.11.2026
-  Modified:    08.12.2026 (US-213)
+  Modified:    08.12.2026 (Timmy Marendaz, US-213)
   Description: Page to launch the momentum strategy backtest
                The global loading spinner is displayed while the API request is pending
 -->

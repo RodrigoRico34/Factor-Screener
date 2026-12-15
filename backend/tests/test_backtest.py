@@ -8,6 +8,7 @@ from app.core.backtest import (
     calculate_sharpe_ratio,
     calculate_monthly_statistics,
     run_backtest_core,
+    calculate_max_drawdown
 )
 
 
@@ -205,3 +206,47 @@ def test_backtest_result_works_with_the_metric_functions(monkeypatch):
     # 3 months at +9%: 1.09^3 = 1.295, annualized 1.295^(12/3) = 1.09^12 = 2.8127 -> +181.27%
     assert calculate_annualized_return(result) == pytest.approx(181.27, abs=0.01)
     assert calculate_monthly_statistics(result)["positive_months"] == 3
+
+# ---------------------------------------------------------------------------
+# calculate_max_drawdown
+# ---------------------------------------------------------------------------
+
+def test_max_drawdown_returns_zero_when_returns_are_always_positive():
+    returns = pd.Series([0.10, 0.05, 0.02])
+
+    assert calculate_max_drawdown(returns) == 0.0
+
+
+def test_max_drawdown_calculates_simple_drawdown():
+    # Capital: 1.0 -> 1.2 -> 0.9 = -25%
+    returns = pd.Series([0.20, -0.25])
+
+    assert calculate_max_drawdown(returns) == pytest.approx(-25.0)
+
+
+def test_max_drawdown_uses_previous_peak():
+    # Capital: 1.0 -> 1.2 -> 1.08 -> 1.3 -> 1.04
+    # Maximum drawdown: 1.04 / 1.3 - 1 = -20%
+    returns = pd.Series([0.20, -0.10, 1.3 / 1.08 - 1, -0.20])
+
+    assert calculate_max_drawdown(returns) == pytest.approx(-20.0)
+
+
+def test_max_drawdown_uses_initial_capital_as_peak():
+    # Capital: 1.0 -> 0.9 -> 0.8 = -20%
+    returns = pd.Series([-0.10, -0.1111111111111111])
+
+    assert calculate_max_drawdown(returns) == pytest.approx(-20.0)
+
+
+def test_max_drawdown_returns_python_float():
+    returns = pd.Series([0.10, -0.20])
+
+    result = calculate_max_drawdown(returns)
+
+    assert isinstance(result, float)
+
+
+def test_max_drawdown_raises_on_empty_series():
+    with pytest.raises(ValueError):
+        calculate_max_drawdown(pd.Series([], dtype=float))

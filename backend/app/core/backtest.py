@@ -24,9 +24,26 @@ def calculate_annualized_return(monthly_returns: pd.Series) -> float:
     return cagr * 100
 
 
-def calculate_max_drawdown():
-    # not implemented yet
-    return
+# This function was written with the help of Claude
+def calculate_max_drawdown(monthly_returns: pd.Series) -> float:
+    if monthly_returns.empty:
+        raise ValueError("No monthly returns available")
+
+    # Value of the strategy after each month, starting from 1.0
+    curve = (1 + monthly_returns).cumprod()
+
+    # Highest value reached so far, with the starting capital (1.0) counting as a peak
+    running_max = curve.cummax().clip(lower=1.0)
+
+    # Drop from the last peak: 0 at a peak, negative below it
+    drawdown = curve / running_max - 1
+
+    worst = drawdown.min()
+
+    if worst == 0:
+        return 0
+
+    return float(worst * 100)
 
 
 def calculate_sharpe_ratio(monthly_returns: pd.Series) -> float:

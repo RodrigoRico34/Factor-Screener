@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.errors import register_error_handlers
 from app.api.router.stocks import router as stocks_router
 from app.api.router.prices import router as prices_router
 from app.api.router.sectors import router as sectors_router
@@ -20,6 +21,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+register_error_handlers(app)
 
 app.include_router(stocks_router)
 app.include_router(prices_router)

@@ -1,19 +1,21 @@
 <!--
   Author:      Samuel Theytaz
   Created:     17.11.2026
-  Modified:    08.12.2026 (Timmy Marendaz, US-213)
+  Modified:    15.12.2026
   Description: Page to launch the momentum strategy backtest
                The global loading spinner is displayed while the API request is pending
+               The results are shown under the button once the backtest is done
 -->
 
 <script setup>
 import { ref } from 'vue'
 import { runBacktest } from '@/services/api'
 import ErrorMessage from '@/components/ErrorMessage.vue'
+import BacktestResults from '@/components/BacktestResults.vue'
 
 const loading = ref(false)
 const error = ref(null)
-const completed = ref(false)
+const result = ref(null)
 
 async function launchBacktest() {
   // Prevent duplicate requests, even if the handler is triggered programmatically
@@ -21,11 +23,10 @@ async function launchBacktest() {
 
   loading.value = true
   error.value = null
-  completed.value = false
+  result.value = null
 
   try {
-    await runBacktest()
-    completed.value = true
+    result.value = await runBacktest()
   } catch (requestError) {
     error.value = requestError
   } finally {
@@ -62,9 +63,7 @@ async function launchBacktest() {
       Le backtest est en cours de calcul…
     </p>
 
-    <p v-else-if="completed" class="success-message" role="status" aria-live="polite">
-      Le backtest a été exécuté avec succès.
-    </p>
+    <BacktestResults v-else-if="result" :result="result" />
 
     <ErrorMessage v-if="error" :error="error" @retry="launchBacktest" />
   </section>
@@ -101,17 +100,9 @@ async function launchBacktest() {
   flex-shrink: 0;
 }
 
-.loading-message,
-.success-message {
-  margin: 20px 0 0;
-}
-
 .loading-message {
+  margin: 20px 0 0;
   color: var(--fs-texte-secondaire);
-}
-
-.success-message {
-  color: var(--fs-signal-positif);
 }
 
 @media (max-width: 640px) {

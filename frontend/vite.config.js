@@ -15,4 +15,8 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  // Unit tests run in a simulated browser
+  test: {
+    environment: 'happy-dom',
+  },
 })

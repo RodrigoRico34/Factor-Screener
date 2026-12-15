@@ -1,9 +1,10 @@
 <!--
   Author:      Samuel Theytaz
   Created:     01.12.2026
-  Modified:    01.12.2026
+  Modified:    15.12.2026
   Description: Error message shown when a call to the backend fails, with a button to try again
                The text depends on the error: backend unreachable, 404 or 500
+               A page can give its own text for the 404, for example for an unknown ticker
 -->
 
 <script setup>
@@ -14,6 +15,11 @@ const props = defineProps({
   error: {
     type: Object,
     required: true,
+  },
+  // Replaces the default text of the 404
+  notFoundText: {
+    type: String,
+    default: "Le serveur n'a pas trouvé les données demandées (erreur 404).",
   },
 })
 
@@ -29,7 +35,7 @@ const message = computed(() => {
     case 404:
       return {
         title: 'Données introuvables',
-        text: "Le serveur n'a pas trouvé les données demandées (erreur 404).",
+        text: props.notFoundText,
       }
     case 500:
       return {

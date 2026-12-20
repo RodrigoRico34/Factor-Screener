@@ -22,11 +22,12 @@ async function launchBacktest() {
   if (loading.value) return
 
   loading.value = true
-  error.value = null
   result.value = null
 
   try {
     result.value = await runBacktest()
+    // The error message stays on screen until the new try is done
+    error.value = null
   } catch (requestError) {
     error.value = requestError
   } finally {
@@ -59,13 +60,13 @@ async function launchBacktest() {
       </button>
     </div>
 
-    <p v-if="loading" class="loading-message" role="status" aria-live="polite">
+    <ErrorMessage v-if="error" :error="error" @retry="launchBacktest" />
+
+    <p v-else-if="loading" class="loading-message" role="status" aria-live="polite">
       Le backtest est en cours de calcul…
     </p>
 
     <BacktestResults v-else-if="result" :result="result" />
-
-    <ErrorMessage v-if="error" :error="error" @retry="launchBacktest" />
   </section>
 </template>
 

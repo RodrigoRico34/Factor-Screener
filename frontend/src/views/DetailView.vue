@@ -1,10 +1,10 @@
 <!--
   Author:      Samuel Theytaz
   Created:     17.11.2026
-  Modified:    01.12.2026 (Timmy Marendaz, US-210, US-211, US-212)
+  Modified:    15.12.2026
   Description: Stock detail page, shows the ticker, the sector and the name of a stock
                The ticker comes from the URL (/detail/MSFT) and the data from GET /stocks/{ticker}
-               An unknown ticker shows a clear error message
+               An unknown ticker shows a clear error message, with the same error card as the other pages
                A "Retour au ranking" button brings the user back to the ranking page
                The 4 momentum scores are shown under the name (MomentumScores)
 -->
@@ -14,36 +14,17 @@ import { ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { getStock } from '@/services/api'
 import MomentumScores from '@/components/MomentumScores.vue'
+import ErrorMessage from '@/components/ErrorMessage.vue'
 
 const route = useRoute()
 
 const stock = ref(null)
 const error = ref(null)
 
-// Title and message shown to the user depending on the error
-function errorMessage(e, ticker) {
-  if (e.status === 404) {
-    return {
-      title: 'Action introuvable',
-      text: `Aucune action trouvée pour le ticker « ${ticker} ».`,
-    }
-  }
-  if (e.status === 0) {
-    return {
-      title: 'Serveur indisponible',
-      text: 'Le serveur ne répond pas. Vérifie que le backend est lancé.',
-    }
-  }
-  return {
-    title: 'Erreur de chargement',
-    text: `Impossible de charger l'action : ${e.message}`,
-  }
-}
-
 // The loading spinner is shown by App.vue while the request is running
+// Also called by the retry button, the error message stays on screen until the new try is done
 async function loadStock(ticker) {
   stock.value = null
-  error.value = null
 
   if (!ticker) {
     return
@@ -51,8 +32,9 @@ async function loadStock(ticker) {
 
   try {
     stock.value = await getStock(ticker)
+    error.value = null
   } catch (e) {
-    error.value = errorMessage(e, ticker)
+    error.value = e
   }
 }
 
@@ -70,10 +52,12 @@ watch(() => route.params.ticker, loadStock, { immediate: true })
     Choisis une action dans le ranking pour voir son détail.
   </p>
 
-  <div v-else-if="error" class="error-box" role="alert">
-    <p class="error-title">{{ error.title }}</p>
-    <p>{{ error.text }}</p>
-  </div>
+  <ErrorMessage
+    v-else-if="error"
+    :error="error"
+    :not-found-text="`Aucune action trouvée pour le ticker « ${route.params.ticker} ».`"
+    @retry="loadStock(route.params.ticker)"
+  />
 
   <template v-else-if="stock">
     <div class="badges">
@@ -132,23 +116,5 @@ watch(() => route.params.ticker, loadStock, { immediate: true })
 .hint {
   margin: 0;
   color: var(--fs-texte-secondaire);
-}
-
-.error-box {
-  max-width: 560px;
-  padding: 16px 20px;
-  border: 1px solid var(--fs-signal-negatif);
-  border-radius: 12px;
-  background-color: var(--fs-signal-negatif-attenue);
-}
-
-.error-box p {
-  margin: 0;
-}
-
-.error-title {
-  margin-bottom: 4px !important;
-  font-weight: 600;
-  color: var(--fs-signal-negatif);
 }
 </style>

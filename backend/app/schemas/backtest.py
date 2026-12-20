@@ -1,4 +1,5 @@
 from pydantic import BaseModel
+from datetime import datetime
 
 
 class BacktestResponse(BaseModel):
@@ -7,3 +8,4 @@ class BacktestResponse(BaseModel):
     positive_months: int
     negative_months: int
     positive_months_ratio: float
+    max_drawdown: float
